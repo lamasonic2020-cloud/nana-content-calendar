@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nana 文案行事曆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style id="css">:root{
+  /* VOICE calm, practical; IDEA a clinic appointment book; PICTURE the month grid itself; COLOUR AcuFlow warm grey + ink, clay for Reels, slate for carousels; TYPE Noto Sans TC; LAYOUT sticky toolbar, next-up strip, month grid or list, copy sheet */
+  --paper:#f3f1ed; --surface:#ffffff; --ink:#1b1a18; --muted:#6b675f; --line:#e0ddd6; --accent:#1b1a18;
+  --accent-ink:#ffffff; --today:#efe3c4; --warn:#9a3b1d; --ok:#1f6b3a;
+  --c0:#a2412b; --c0-bg:#f6e6e0; --c1:#2c5a77; --c1-bg:#e2ecf3; --c2:#6a5a12; --c2-bg:#f3ecd2; --c3:#5b3f7a; --c3-bg:#ece4f4;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#161513; --surface:#1f1e1b; --ink:#ece9e3; --muted:#a29d93; --line:#33312c; --accent:#ece9e3;
+    --accent-ink:#161513; --today:#4a3f1f; --warn:#f0a48a; --ok:#8fd3a5;
+    --c0:#eea08c; --c0-bg:#3a221c; --c1:#93c1de; --c1-bg:#1b2d39; --c2:#e6cf7a; --c2-bg:#352d12; --c3:#c8aee6; --c3-bg:#2c2238;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161513; --surface:#1f1e1b; --ink:#ece9e3; --muted:#a29d93; --line:#33312c; --accent:#ece9e3;
+  --accent-ink:#161513; --today:#4a3f1f; --warn:#f0a48a; --ok:#8fd3a5;
+  --c0:#eea08c; --c0-bg:#3a221c; --c1:#93c1de; --c1-bg:#1b2d39; --c2:#e6cf7a; --c2-bg:#352d12; --c3:#c8aee6; --c3-bg:#2c2238;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px 64px}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.row+.row{margin-top:10px}
+h1{font-size:20px;font-weight:700;margin:0;letter-spacing:.02em}
+.month{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;min-width:7.5em}
+.spacer{flex:1 1 auto}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;min-height:40px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.icon{padding:6px 10px;min-width:40px;justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:6px 12px;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px;min-height:34px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.fchip[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--c)}
+.k0{--c:var(--c0);--cb:var(--c0-bg)} .k1{--c:var(--c1);--cb:var(--c1-bg)} .k2{--c:var(--c2);--cb:var(--c2-bg)} .k3{--c:var(--c3);--cb:var(--c3-bg)}
+.editbar{margin-top:10px;padding:10px 12px;border:1px dashed var(--muted);border-radius:10px;background:var(--surface)}
+.status{font-size:13px;color:var(--muted)}
+.status.warn{color:var(--warn)} .status.ok{color:var(--ok)}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0}
+/* next up */
+.next{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.next h2{margin:0 0 8px;font-size:15px;font-weight:700}
+.next .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+/* month grid */
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);margin-top:14px;background:var(--surface);border-radius:10px;overflow:hidden}
+.dow{padding:6px 8px;font-size:12px;color:var(--muted);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper)}
+.cell{min-height:118px;padding:6px 6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.cell.out{background:var(--paper)}
+.cell.out .num{opacity:.5}
+.cell.over,.day.over{outline:2px solid var(--accent);outline-offset:-2px}
+.num{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);align-self:flex-start;border-radius:999px;padding:0 7px}
+.cell.today .num{background:var(--today);color:var(--ink);font-weight:700}
+.grp{border-left:3px solid var(--c);background:var(--cb);border-radius:5px;padding:4px 6px 5px;width:100%;text-align:left;border-top:0;border-right:0;border-bottom:0;font-size:12.5px;line-height:1.4;display:block}
+.grp:hover .gt{text-decoration:underline}
+.grp .gc{font-weight:700;color:var(--c);margin-right:4px}
+.grp .gt{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.grp .gk{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.grp.moved{box-shadow:inset 0 0 0 1px var(--c)}
+.grp.big{font-size:14px;padding:8px 10px}
+.grp.big .gt{-webkit-line-clamp:3}
+.grp.big .gk{font-size:12.5px}
+[draggable="true"]{cursor:grab}
+.dragging{opacity:.4}
+/* list */
+.list{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.day.today{border-color:var(--accent)}
+.day h3{margin:0 0 8px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.day .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.empty{color:var(--muted);padding:28px 0;text-align:center}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:20;display:flex;justify-content:flex-end}
+.sheet{background:var(--surface);width:min(640px,100%);height:100%;overflow-y:auto;padding:18px 20px 40px;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
+.sheet .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.pill{border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;color:var(--c);background:var(--cb)}
+.sheet h2{font-size:19px;line-height:1.4;margin:10px 0 6px;text-wrap:balance}
+.kw{font-size:14px;margin:0 0 12px}
+.kw b{font-weight:700;letter-spacing:.04em}
+.how{border-left:3px solid var(--accent);background:var(--paper);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px;overflow-wrap:anywhere}
+.how b{font-weight:700}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.part{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+.part .ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.part .pl{font-size:13px;font-weight:700;color:var(--muted)}
+.part .px{white-space:pre-wrap;overflow-wrap:anywhere;max-width:38em}
+.part.code .px{background:var(--paper);border-radius:8px;padding:8px 10px}
+.waiting{margin-top:14px;color:var(--muted)}
+.post{margin-top:14px;border:2px solid var(--accent);border-radius:12px;padding:12px 14px}
+.post .pt{font-weight:700;margin-bottom:8px}
+.step{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+.step>span:nth-child(2){flex:1 1 220px}
+.sn{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.muted{color:var(--muted)}
+.px.cap{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14px}
+.mv{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mv input[type="date"]{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px;min-height:40px;font-size:16px}
+.mv a{color:var(--ink)}
+.chk{font-size:13px;color:var(--warn)}
+@media (max-width:760px){
+  .cell{min-height:84px;padding:4px}
+  .grid .gt,.grid .gk{display:none}
+  .grid .grp{padding:3px 4px}
+  h1{font-size:18px}
+  .sheet{padding:14px 16px 40px}
+}
+@media (prefers-reduced-motion: no-preference){ .sheet{animation:in .16s ease-out} @keyframes in{from{transform:translateX(18px);opacity:.6}to{transform:none;opacity:1}} }
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:24px 16px;color:#6b675f">行事曆載入中…</p></div>
+<script id="state" type="application/json">{"v":1,"title":"Nana 文案行事曆","ds":"collection://64161470-6210-83ee-bbc9-072cc53a3664","items":[{"id":"3ee614706210819fa8c5f1abb2ca78da","name":"C12｜FEET｜客人說要再重，先檢查這 4 件事｜配 R12","tags":["IG 貼文"],"date":"2026-11-29","nd":"2026-11-29","parts":[]},{"id":"42661470621081ea8a6bcf78f1dbc9c7","name":"R25｜JAN17｜開課公告：按摩課上越多，手壞得越快","tags":["IG Reels"],"date":"2026-12-01","nd":"2026-12-01","parts":[{"l":"字卡","x":"More massage classes can wear out your hands faster｜按摩課上越多，手壞得越快","k":"text"},{"l":"中文稿","x":"多倫多的按摩師，按摩課上得越多，你的手常常壞得越快\n\n我當按摩師的第一年，一個禮拜做 6 天，跑 3、4 間診所，放假就去上課。每學一招新的，拇指就要多做一種事。有幾天早上，我右手的手指腫到彎不起來。拉筋、滾筒我都試過，可是只要按深一點，還是靠拇指在壓\n\n後來我去學太極和氣功，又回學校學針灸，才學會用腳和腿出力，手只負責帶方向。今年是我當按摩師的第 11 年，一天 4 到 5 個客人，手指和手腕都還很聽話\n\n所以我要把這個方法教出來。1 月 17 日禮拜天，在多倫多，一整天都在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有幾招照顧手的中醫方法。只收 6 個人，每個人的手我都看得到。中文、英文都可以問。先有力氣照顧自己，才有力氣照顧別人\n\n留言「JAN17」，我把時間、地點和報名連結傳給你","k":"text"},{"l":"English 稿（照這版拍）","x":"Massage therapists in Toronto: the more massage classes you take, the faster your hands can wear out\n\nIn my first year, I worked 6 days a week at 3 or 4 clinics, and I spent my days off in classes. Every new move gave my thumbs one more job. Some mornings my right fingers were so swollen I couldn't bend them. I stretched. I used a foam roller. But when I pressed deep, my thumbs still did all the work\n\nThen I learned tai chi and qigong and went back to school for acupuncture. That's where I learned to push from my feet and legs and let my hands just steer. This is my 11th year. I see 4 to 5 clients a day, and my fingers and wrists still feel good\n\nSo now I'm teaching it. Sunday, January 17, in Toronto. One full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and a few Chinese medicine tips to take care of your hands. Only 6 spots, so I can watch everyone's hands. You can ask in English or Mandarin. Take care of yourself first, so you have something left for others\n\nComment JAN17 and I'll send you the time, the place and the sign-up link","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"More massage classes can wear out your hands faster. First, find out where your push comes from. Sunday, Jan 17 in Toronto: one full day at the table, 6 spots, English and Mandarin. Comment JAN17 for details or tap the link in my bio #RMT #massagetherapist #TorontoRMT #bodymechanics #massagetherapy","k":"code"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for the comment. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]，謝謝你留言！資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"},{"l":"拍法","x":"對鏡頭口播。講到「用腳和腿出力」切 3 秒按摩床旁邊的側拍（後腳踩開、身體往前），片尾疊字卡 Sun Jan 17 · Toronto · 6 spots。發完置頂","k":"text"}],"info":"開課公告，發完置頂｜留言關鍵字 JAN17｜口播約 65 秒｜IG、TikTok、YouTube 發同一支，TikTok、YouTube 的 caption 改成 Link in bio｜1/17 銷售頁上架、主頁放好連結才發","img":null,"checks":0},{"id":"42661470621081fe87a0d7ecd61de615","name":"R26｜ELBOW｜你覺得最粗的手肘，客人最喜歡","tags":["IG Reels"],"date":"2026-12-04","nd":"2026-12-04","parts":[{"l":"字卡","x":"The elbow you think is too rough is often the one clients love｜你覺得最粗的手肘，常常是客人最喜歡的","k":"text"},{"l":"中文稿","x":"整天幫客人按很深的，你覺得最粗的手肘，常常是客人覺得最舒服的\n\n我很常看到這個畫面：客人說再重一點，按摩師的拇指就一直壓在同一個點，壓了半分鐘，拇指開始抖，肩膀也跟著抬起來。很多人不敢用手肘，因為學校說手肘太尖、很難控制。如果直接壓下去，真的很難控制\n\n我的規則很簡單。拇指只負責找位置，找到了，就換別的地方出力。背、大腿、小腿這種大塊的地方，換小手臂。肩膀後面骨頭的旁邊、屁股這種小小一點又要很深的地方，換手肘。換之前先做一件事：後腳往後踩一步，膝蓋彎一點，再往前靠過去，不要用手去推\n\n手肘要慢慢壓下去，一邊壓一邊問客人會不會太重。用對了，你的拇指會輕鬆很多\n\n1 月 17 日在多倫多的課，我們會在床邊一個一個練這個換法。留言「ELBOW」，我把上課資訊傳給你","k":"text"},{"l":"English 稿（照這版拍）","x":"If you do deep massage all day: the elbow you think is too rough is often what clients like best\n\nHere's something I see a lot. The client asks for more. The therapist keeps one thumb on the same spot for half a minute. The thumb starts to shake, and the shoulder goes up. Lots of us stay away from the elbow because school told us it's too sharp and hard to control. If you just drop it in, it is\n\nMy rule is simple. The thumb finds the spot. Once it finds it, something bigger does the pushing. Big flat areas, like the back, thighs and calves, get my forearm. Small deep spots, like next to the shoulder blade or in the hips, get my elbow. Before I switch, I step my back foot out, bend my knees and lean in. My arm doesn't push\n\nGo in slowly with the elbow and ask your client how it feels. Your thumbs will get a lot more rest\n\nOn January 17 in Toronto, we'll practice this switch at the table, one person at a time. Comment ELBOW and I'll send you the details","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"The elbow you think is too rough is often what clients like best. Thumb finds the spot, forearm for big areas, elbow for small deep spots. On Jan 17 in Toronto we'll practice the switch at the table, 6 spots. Comment ELBOW for details #RMT #deeptissue #massagetherapist #bodymechanics #TorontoRMT","k":"code"},{"l":"私訊回覆｜English","x":"Hi [name]! The rule from the video: the thumb finds the spot, the forearm does big areas, the elbow does small deep spots. We'll practice it at the table on Jan 17. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！影片裡的規則：拇指找位置、大塊的地方換小手臂、小又深的點換手肘。1/17 我們會在床邊練，資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"},{"l":"拍法","x":"口播為主。講規則那段在床邊示範三個部位，模特兒找同事或先生，臉不入鏡","k":"text"}],"info":"打破認知＋建立專業｜留言關鍵字 ELBOW｜口播約 60 秒，講規則那段在床邊示範｜配 12/6 的 C26｜IG、TikTok、YouTube 發同一支","img":null,"checks":0},{"id":"42661470621081f88688cebd602975fe","name":"C26｜ELBOW｜按很深的時候，拇指應該最後才出力｜配 R26","tags":["IG 貼文"],"date":"2026-12-06","nd":"2026-12-06","parts":[{"l":"每頁文字｜English（做圖用）","x":"P1 Cover: When you press deep, your thumb should push last. When I switch to my forearm or elbow\n\nP2: The client asks for more. Your thumb is already shaking\n\nP3: The thumb finds the spot. Then something bigger does the pushing\n\nP4: The push comes from your legs and body weight. Your thumb, forearm and elbow just pass it on\n\nP5: Big areas like the back, thighs and calves → forearm. Small deep spots next to the shoulder blade or in the hips → elbow, slowly. Finding the spot and small fixes → thumb\n\nP6: Before you switch: step your back foot out, bend your knees, then lean in\n\nP7: Year 1: my thumbs did everything. Year 11: 4 to 5 clients a day, and my thumbs still bend\n\nP8: We'll practice this switch at the table. Sun Jan 17 · Toronto · 6 spots · Comment ELBOW","k":"text"},{"l":"每頁文字｜中文","x":"P1 封面：按很深的時候，拇指應該最後才出力。什麼時候換小手臂、手肘\n\nP2：客人說再重一點，你的拇指已經在抖\n\nP3：拇指只負責找位置。找到了，就換別的地方出力\n\nP4：力氣從腿和身體的重量來。拇指、小手臂、手肘只是把力氣送過去\n\nP5：背、大腿、小腿這種大塊的地方 → 小手臂。肩膀後面骨頭旁邊、屁股這種小又深的點 → 手肘，慢慢壓。找位置、小調整 → 拇指\n\nP6：換之前先做一件事：後腳往後踩一步，膝蓋彎一點，再往前靠\n\nP7：第 1 年，拇指做全部的事。第 11 年，一天 4 到 5 個客人，拇指還彎得動\n\nP8：1/17（日）在多倫多上課，這個換法我們在床邊一個一個練。只收 6 人，留言 ELBOW 拿資訊","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"When you press deep, your thumb should push last. Save this for your next deep massage: thumb finds, forearm covers, elbow goes deep. On Jan 17 in Toronto we'll practice the switch at the table, 6 spots. Comment ELBOW for details #RMT #deeptissue #massagetherapist #bodymechanics #TorontoRMT","k":"code"},{"l":"Caption 中文意思","x":"按很深的時候，拇指應該最後才出力。存起來，下一個要按很深的客人用得到：拇指找位置、小手臂按大塊、手肘按深。1/17 多倫多在床邊練換法，只收 6 人","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! The rule from the video: the thumb finds the spot, the forearm does big areas, the elbow does small deep spots. We'll practice it at the table on Jan 17. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！影片裡的規則：拇指找位置、大塊的地方換小手臂、小又深的點換手肘。1/17 我們會在床邊練，資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"配 12/4 的 R26｜留言關鍵字 ELBOW｜8 張，版型沿用 C12～C21｜圖還沒做","img":null,"checks":0},{"id":"42661470621081779b99d4d40e282172","name":"R27｜LISTEN｜你以為的認真，常常是把身體弄壞的原因","tags":["IG Reels"],"date":"2026-12-08","nd":"2026-12-08","parts":[{"l":"字卡","x":"The hard work you're proud of might be what's breaking your body｜你以為的認真，常常就是把身體弄壞的原因","k":"text"},{"l":"中文稿","x":"入行幾年、每天全身痠痛的，你以為的認真，常常就是把身體弄壞的原因。我就是認真到頭髮開始掉\n\n我拿到按摩師執照的第二年，一個禮拜做 6 天，一天 6 到 8 個客人，全身每天都在痠。大家教的方法我都做了：下班拉筋、用滾筒、去健身房練肌肉，放假再去上更多課。我以為這叫認真，以為身體練得夠強，就不會再痛\n\n有一天晚上，我想泡個澡放鬆。洗頭的時候，頭髮一把一把掉下來。我看鏡子，頭上禿了兩塊。我坐在浴缸裡一直哭。我每天幫別人照顧身體，自己的身體卻被我弄成這樣\n\n那天晚上我就決定，不能再這樣工作了。我把班減少，回學校學針灸和中醫，也去學太極和氣功，才學會用腳底和腰出力，手不用再扛全部的力氣。那是 9 年前的事，現在我的手還很好用\n\n1 月 17 日，我在多倫多開一整天的課，教的就是我在那天晚上以前最需要學會的事。只收 6 個人。留言「LISTEN」，我把資訊傳給你","k":"text"},{"l":"English 稿（照這版拍）","x":"If you're a few years in and sore every day: the hard work you're proud of might be what's breaking your body. I worked so hard my hair started falling out\n\nIn my second year, I worked 6 days a week and saw 6 to 8 clients a day. I was sore all the time. I did everything people told me. Stretch after work, use a foam roller, lift weights at the gym, take more classes on my days off. I thought that was working hard. I thought if I got strong enough, it would stop hurting\n\nOne night I got in the bath to relax. When I washed my hair, it came out in handfuls. In the mirror, I saw two bald spots. I sat in the bath and cried. I take care of other people's bodies every day, and look what I'd done to mine\n\nThat night I decided I couldn't keep working like this. I cut my hours and went back to school for acupuncture and Chinese medicine. Tai chi and qigong taught me to push from my feet and hips, so my hands don't carry everything. That was 9 years ago. My hands still feel good\n\nOn January 17 in Toronto, I'm teaching a full day of what I wish I'd learned before that night. Only 6 spots. Comment LISTEN and I'll send you the details","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"The hard work you're proud of might be what's breaking your body. What helped me was learning to push from my feet and hips. Jan 17 in Toronto, one full day at the table, 6 spots. Comment LISTEN for details #RMT #massagetherapist #therapistburnout #bodymechanics #TorontoRMT","k":"code"},{"l":"私訊回覆｜English","x":"Hi [name], thank you for watching that one. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]，謝謝你看完那支。資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"},{"l":"拍法","x":"坐著對鏡頭講，光線柔一點，不配音樂高潮。這支講到掉髮，一定要 Nana 本人點頭才發","k":"text"}],"info":"打痛點（故事）｜留言關鍵字 LISTEN｜坐著口播約 75 秒｜講到掉髮，Nana 本人點頭才發｜IG、TikTok、YouTube 發同一支","img":null,"checks":0},{"id":"42a61470621081bba1b2de2cbca28afc","name":"C37｜WORKSHOP｜太極教會我的按摩事","tags":["IG 貼文"],"date":"2026-12-09","nd":"2026-12-09","parts":[{"l":"Caption（貼在 IG 內文）","x":"Early in my massage career, I often finished work aching all over.\n\nWhat changed things for me wasn't a new stretch or a stronger grip. It was studying acupuncture, qigong and tai chi, and slowly learning to pay attention to my own body while I work.\n\nAt the table now, I start with my feet: where they land and how my weight moves. Then I check whether my arms, torso and legs are working together, or my arms are doing it all alone.\n\nTry this before your next client:\nShift your weight slowly from one foot to the other, and notice whether your shoulders rise.\n\nThese are habits I've built over years of practice. On Jan 17, I'll be teaching them hands-on in Toronto.\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"剛入行時，我常常下班時全身痠痛。\n\n改變我的不是新的伸展動作，也不是更有力的手，而是學習針灸、氣功與太極，慢慢學會在工作時注意自己的身體。\n\n現在在按摩床旁，我會先看雙腳：踩在哪裡、重心怎麼移動。再看手臂、軀幹和雙腿有沒有一起工作，還是只剩手臂在出力。\n\n下一位客人之前試試看：慢慢把重心從一隻腳移到另一隻腳，留意肩膀有沒有跟著抬起來。\n\n這些是我多年工作中慢慢建立的習慣。1/17 我會在多倫多實際帶大家練習。\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"12/9（三）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發","img":{"l":"01_C37-TAICHI｜12-9","u":"https://drive.google.com/drive/folders/1abbqTr2YZFIDkR23pxyOjCwUXf9doRAu"},"checks":0},{"id":"42661470621081748b68ce47bc55b3c6","name":"R28｜RUSH｜12 月排最滿，1 月賺最少","tags":["IG Reels"],"date":"2026-12-11","nd":"2026-12-11","parts":[{"l":"字卡","x":"Your fullest December can mean your emptiest January｜12 月排最滿，1 月可能最空","k":"text"},{"l":"中文稿","x":"按摩師，12 月班排得最滿，常常就是你 1 月賺最少的原因\n\n每年 12 月都一樣。客人的保險到年底沒用完就沒了，大家都搶著來，班表塞得滿滿的，一整天都是要按很深的客人。我剛入行那幾年，每個都說好，做到下午，拇指已經壓不下去。到了 1 月，手痛到只能少排幾個客人\n\n現在到了 12 月，我會守三個規則。第一，要按很深的客人不排在一起，中間放一個常來的或比較輕的。第二，客人跟客人中間至少留 10 分鐘，喝水、上廁所、甩甩手。第三，背和大腿這種大塊的地方，我都用小手臂，拇指只拿來找位置\n\n我知道客人需要你。1 月他們也會需要你，所以你的手要撐過 12 月\n\n1 月 17 日剛好在這波忙完之後，我在多倫多開一整天的課，帶你把出力的方法重新整理一次。只收 6 個人。留言「RUSH」，我把資訊傳給你","k":"text"},{"l":"English 稿（照這版拍）","x":"Massage therapists: a fully booked December is often why you make less money in January\n\nEvery December it's the same. Clients want to use their insurance before the year ends. The schedule fills up, and it's one deep massage after another, all day. My first few years, I said yes to all of it. By the afternoon, my thumbs had nothing left. In January, my hands hurt so much I had to book fewer clients\n\nNow I keep three rules in December. One, no two deep massages in a row. I put a regular or a lighter one in between. Two, at least 10 minutes between clients. Drink water, use the bathroom, shake out your hands. Three, big areas like the back and thighs get my forearm. My thumb only finds the spot\n\nI know your clients need you. They'll need you in January too, so your hands have to make it through December\n\nJanuary 17, right after the busy season, I'm teaching a full day in Toronto on how to work so your body lasts. Only 6 spots. Comment RUSH and I'll send you the details","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"A fully booked December is often why you make less in January. Three rules I keep every December: no two deep massages in a row, 10 minutes between clients, forearm for big areas. After the rush: Jan 17 in Toronto, 6 spots. Comment RUSH for details #RMT #massagetherapist #TorontoRMT #extendedhealth #bodymechanics","k":"code"},{"l":"私訊回覆｜English","x":"Hi [name]! I hope your hands are doing okay this December. The three rules again: no two deep massages in a row, 10 minutes between clients, forearm for big areas. Here are the details for Jan 17:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]，希望你的手這個 12 月還撐得住。三個規則再提醒一次：按很深的客人不排在一起、客人中間留 10 分鐘、大塊的地方換小手臂。1/17 的資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"},{"l":"拍法","x":"口播。開頭 2 秒拍手機上排滿的預約畫面（客人名字遮掉）","k":"text"}],"info":"打痛點（12 月保險潮）｜留言關鍵字 RUSH｜口播約 60 秒｜配 12/13 的 C28｜IG、TikTok、YouTube 發同一支","img":null,"checks":0},{"id":"426614706210816abb93ce9a9256ccb2","name":"C28｜RUSH｜想讓冬天賺更多，12 月先少排一點｜配 R28","tags":["IG 貼文"],"date":"2026-12-13","nd":"2026-12-13","parts":[{"l":"每頁文字｜English（做圖用）","x":"P1 Cover: Want to make more money this winter? Book a little less in December. My 6 rules\n\nP2: Every December, clients rush to use up their insurance. It's one deep massage after another, all day\n\nP3: 1. No two deep massages in a row. Put a regular or a lighter one in between. 2. At least 10 minutes between clients\n\nP4: 3. Use your forearm on the back and thighs. Your thumb only finds the spot. 4. Fix the table height for every client\n\nP5: 5. Sit down and finish your lunch. 6. Keep one day a week with no clients\n\nP6: My first years, I said yes to everything. Once I skipped lunch, got dizzy halfway through, and had to end a session early\n\nP7: Your hands have to make it through December, so your January clients still have you\n\nP8: After the rush, fix how you work. Sun Jan 17 · Toronto · 6 spots · Comment RUSH","k":"text"},{"l":"每頁文字｜中文","x":"P1 封面：想讓這個冬天賺更多，12 月先少排一點。我守的 6 個規則\n\nP2：每年 12 月，客人趕著把保險用完，一整天都是要按很深的客人\n\nP3：1. 要按很深的客人不排在一起，中間放常來的或輕一點的。2. 客人中間至少留 10 分鐘\n\nP4：3. 背和大腿用小手臂，拇指只找位置。4. 每換一個客人，就重新調一次床的高度\n\nP5：5. 午餐坐下來吃完。6. 一個禮拜至少留一天不排客人\n\nP6：我剛入行那幾年，每個都說好。有一次沒吃午餐，做到一半頭暈，只好提早結束\n\nP7：你的手撐過 12 月，1 月的客人才有人幫他們按\n\nP8：忙完這波，1/17（日）來多倫多，把出力的方法整理一次。只收 6 人，留言 RUSH","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"Want to make more money this winter? Book a little less in December. Save this before your next full week: my 6 December rules. After the rush: Jan 17 in Toronto, one full day at the table, 6 spots. Comment RUSH for details #RMT #massagetherapist #TorontoRMT #selfcare #bodymechanics","k":"code"},{"l":"Caption 中文意思","x":"想讓這個冬天賺更多，12 月先少排一點。下一個排滿的禮拜之前先存起來，我每年 12 月守的 6 個規則。忙完這波，1/17 多倫多上一整天的課，只收 6 人","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! I hope your hands are doing okay this December. The three rules again: no two deep massages in a row, 10 minutes between clients, forearm for big areas. Here are the details for Jan 17:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]，希望你的手這個 12 月還撐得住。三個規則再提醒一次：按很深的客人不排在一起、客人中間留 10 分鐘、大塊的地方換小手臂。1/17 的資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"配 12/11 的 R28｜留言關鍵字 RUSH｜8 張，版型沿用 C12～C21｜圖還沒做","img":null,"checks":0},{"id":"42661470621081c5a842e0f4b05ec491","name":"R29｜DEEPER｜POV：越用力越不夠深","tags":["IG Reels"],"date":"2026-12-15","nd":"2026-12-15","parts":[{"l":"分鏡","x":"1. 開頭字卡：POV: the harder you push, the less deep it feels｜POV：你越用力，客人越覺得不夠深\n2. 第 1 年的 Nana：兩隻拇指用力往下壓，臉皺起來，肩膀抬很高。字卡：Year 1 me: push harder｜第 1 年的我：再用力一點。客人台詞（只上字）：Can you go deeper｜可以再深一點嗎\n3. 第 11 年的 Nana：笑一下，後腳往後踩，身體往下沉，換小手臂慢慢壓。字卡：Year 11 me: push less｜第 11 年的我：少用一點力。客人台詞（只上字）：Oh, right there｜對，就是那裡\n4. 片尾字卡：Learn it at the table · Sun Jan 17 · Toronto · 6 spots · Comment DEEPER｜來床邊學・1/17（日）多倫多・只收 6 人・留言 DEEPER","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"The harder I pushed, the less deep it felt. Year 1: push harder with my thumbs. Year 11: step back, sink down, use my forearm. Comment DEEPER and I'll send you the details for my Jan 17 hands-on class in Toronto (6 spots) #RMT #massagetherapist #deeptissue #massagehumor #TorontoRMT","k":"code"},{"l":"私訊回覆｜English","x":"Haha [name], every therapist knows that client. Here's where you learn the year-11 way:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"哈哈 [名字]，每個按摩師都遇過這種客人。第 11 年的做法在這裡學：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"},{"l":"拍法","x":"模特兒找同事或先生，臉不入鏡。第 1 年那段可以演誇張一點","k":"text"}],"info":"擴散（POV 短片）｜留言關鍵字 DEEPER｜10～15 秒，不講話，配熱門音樂｜IG、TikTok、YouTube 發同一支","img":null,"checks":0},{"id":"42a61470621081a1a0cacd53c4203e0c","name":"C33｜WORKSHOP｜錄 30 秒，看自己的肩膀","tags":["IG 貼文"],"date":"2026-12-16","nd":"2026-12-16","parts":[{"l":"Caption（貼在 IG 內文）","x":"Quick question for massage therapists: do your shoulders creep up when a client asks for more pressure?\n\nIt's hard to notice in the moment. That's why I like this check. It takes 30 seconds and a phone.\n\n1. Ask a colleague to film you from the side while you practise (with their consent).\n2. Watch your shoulders. Are they drifting toward your ears? Are your feet moving or planted?\n3. Adjust your stance, shift your weight gently, and film again.\n4. Compare the two clips.\n\nRaised shoulders aren't automatically \"wrong\". Different techniques need different positions. But it's one working habit worth checking. And if pain keeps coming back, it deserves a professional assessment.\n\nSave this for your next practice session.\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"問按摩師一個問題：客人說「再深一點」的時候，你的肩膀是不是會越來越高？\n\n當下很難自己發現，所以我很喜歡這個檢查：只要 30 秒和一支手機。\n\n1. 請同事從側面錄下你練習的 30 秒（先取得對方同意）。\n2. 看肩膀有沒有往耳朵靠近？雙腳是在移動，還是一直站死？\n3. 調整站距、輕輕轉移重心，再錄一次。\n4. 比較兩段影片。\n\n肩膀抬起不一定就是「錯」，不同手法需要不同姿勢。但它是一個值得檢查的工作習慣。如果疼痛一直回來，也值得尋求專業評估。\n\n先存起來，下次練習時用。\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"12/16（三）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發","img":{"l":"02_C33-SHOULDERS｜12-16","u":"https://drive.google.com/drive/folders/1hsNgktvlgh0BZ0U-gPhozNu8sFEJSMCZ"},"checks":0},{"id":"4266147062108100b32af63fe0a8f86b","name":"R30｜FIX｜你覺得最放鬆的時候，肩膀抬最高","tags":["IG Reels"],"date":"2026-12-18","nd":"2026-12-18","parts":[{"l":"字卡","x":"When you feel most relaxed, your shoulders are often up the highest｜你覺得最放鬆的時候，肩膀常常抬最高","k":"text"},{"l":"中文稿","x":"看影片學怎麼出力的，你覺得自己最放鬆的時候，肩膀常常抬得最高\n\n我看別人按摩的時候，常常看到三件事：肩膀慢慢抬起來、手腕往後折、壓下去的時候不呼吸。問他，他都說「我很放鬆啊」。因為從你站的地方，看不到自己的肩膀\n\n影片可以教你腳要踩哪裡，可是沒辦法告訴你，你現在的重量是在前腳還是後腳。當面上課，我把手放在你的肩膀上，你自己就會感覺到它放下來。我站在你後面，幫你把後腳往後移幾公分，你壓下去的感覺馬上不一樣\n\n所以 1 月 17 日這堂課，我一定要當面教，也只收 6 個人，我才顧得到每一個人。（拍的時候照實際剩下的名額講，例如「現在還剩 3 個位子」，名額沒變就刪掉這句）\n\n留言「FIX」，我把資訊傳給你","k":"text"},{"l":"English 稿（照這版拍）","x":"If you learn how to use your body from videos: when you feel most relaxed, your shoulders are often up the highest\n\nWhen I watch someone work, I often see three things. The shoulder slowly goes up. The wrist bends back. They stop breathing when they press. Ask them, and they say, \"I'm relaxed.\" From where you stand, you can't see your own shoulder\n\nA video can show you where to put your feet. It can't tell you if your weight is on your front foot or your back foot right now. In person, I can put my hand on your shoulder, and you'll feel it drop. I can stand behind you and move your back foot a little, and you'll feel your push change right away\n\nThat's why January 17 is in person, and why it's only 6 people. (Say the real number of spots left, like \"3 spots left.\" If nothing's changed, cut this line)\n\nComment FIX and I'll send you the details","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"When you feel most relaxed, your shoulders are often up the highest. Shoulders going up, wrist bent back, holding your breath: hard to catch on your own, much easier with someone next to you at the table. That's why Jan 17 is in person and only 6 people. Comment FIX for details #RMT #massagetherapist #bodymechanics #TorontoRMT #massagetherapy","k":"code"},{"l":"私訊回覆｜English","x":"Hi [name]! The Force Check you do before class shows me what to fix first, so you don't have to guess. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！上課前做的 Force Check 會讓我先知道你要調哪裡，你不用自己猜。資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"},{"l":"拍法","x":"口播。講三件事的時候配 B-roll，Nana 自己演錯誤示範：肩膀抬起來、手腕往後折、壓下去不呼吸","k":"text"}],"info":"打破認知（為什麼要當面上課）｜留言關鍵字 FIX｜口播約 55 秒｜12/18 檢查點：照實講剩幾個位子｜配 12/20 的 C30｜IG、TikTok、YouTube 發同一支","img":null,"checks":0},{"id":"426614706210818ea983cbd00fa46ffa","name":"C30｜FIX｜1/17 在床邊會練的 6 件事｜配 R30","tags":["IG 貼文"],"date":"2026-12-20","nd":"2026-12-20","parts":[{"l":"每頁文字｜English（做圖用）","x":"P1 Cover: Want to press deeper? Learn to push less. 6 things we'll practice at the table on Jan 17\n\nP2: Sunday, January 17, 10 AM to 5 PM, Toronto. Only 6 people, so I can fix each of you by hand\n\nP3: 1. How to stand before you push: your feet, your knees, where your weight goes. 2. Press deep with your legs and body weight, so your thumbs don't have to\n\nP4: 3. When to switch: thumb, forearm, elbow. 4. Go in slowly with your client's breathing\n\nP5: 5. How high your table should be. 6. Chinese medicine tips for your hands after work\n\nP6: Before class, you'll do the Force Check, a 16-question quiz, so I know what to look at first\n\nP7: You'll take home a handout, a small massage tool and a certificate. Bring your own lunch\n\nP8: English and Mandarin · CAD 350 + tax · Money back until Jan 3 · Comment FIX for the link","k":"text"},{"l":"每頁文字｜中文","x":"P1 封面：想按得更深？先學少用力。1/17 在床邊會練的 6 件事\n\nP2：1 月 17 日禮拜天，早上 10 點到下午 5 點，在多倫多。只收 6 個人，每個人我都會親手幫你調\n\nP3：1. 出力前怎麼站：腳怎麼踩、膝蓋怎麼彎、重量放哪隻腳。2. 用腿和身體的重量按深，拇指不用硬壓\n\nP4：3. 什麼時候換：拇指、小手臂、手肘。4. 跟著客人的呼吸，慢慢壓下去\n\nP5：5. 床要調多高。6. 下班後照顧手的中醫方法\n\nP6：上課前先做 Force Check（16 題小測驗），我就會先知道你最需要調哪裡\n\nP7：帶回家：講義、一個小按摩工具、上完課的證書。午餐請自己帶\n\nP8：中文、英文都可以問・350 加幣＋稅・1/3 以前可以全部退費・留言 FIX 拿報名連結","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"Want to press deeper? Learn to push less. Here's what Sunday, Jan 17 looks like: one full day at the table in Toronto, 6 people, English and Mandarin. Comment FIX and I'll send you the sign-up link #RMT #massagetherapist #TorontoRMT #bodymechanics #massageworkshop","k":"code"},{"l":"Caption 中文意思","x":"想按得更深？先學少用力。1/17 這天長這樣：在多倫多的按摩床旁邊一整天，6 個人，中文、英文都可以問。留言 FIX 拿報名連結","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! The Force Check you do before class shows me what to fix first, so you don't have to guess. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！上課前做的 Force Check 會讓我先知道你要調哪裡，你不用自己猜。資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"配 12/18 的 R30｜留言關鍵字 FIX｜8 張，版型沿用 C12～C21｜圖還沒做","img":null,"checks":0},{"id":"426614706210812d8d4eefc250921af8","name":"R31｜GIFT｜POV：送拇指最好的禮物是少用它","tags":["IG Reels"],"date":"2026-12-22","nd":"2026-12-22","parts":[{"l":"分鏡","x":"1. 置頂標題（整支都在）：The best Christmas gift for your thumbs: use them less｜送拇指最好的聖誕禮物：少用它\n2. 字卡：My client: \"What do you want for Christmas?\"｜客人：「聖誕節想要什麼禮物？」\n3. Nana 低頭看自己的手，動動拇指，臉上沒有表情。字卡：New thumbs｜一雙新的拇指\n4. 切到按摩床：後腳踩開、身體往下沉、換小手臂。字卡：Or use them less｜或是，少用它們一點\n5. 片尾字卡：Give your hands one Sunday · Jan 17 · Toronto · 6 spots · Comment GIFT｜送你的手一個禮拜天・1/17 多倫多・只收 6 人・留言 GIFT","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"The best Christmas gift for your thumbs: use them less. I learned to push with my legs instead. Jan 17 in Toronto, one full day at the table, 6 spots. Comment GIFT for details #RMT #massagetherapist #massagehumor #christmas #TorontoRMT","k":"code"},{"l":"私訊回覆｜English","x":"Merry Christmas, [name]! If you want to give your hands one Sunday, here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"聖誕快樂 [名字]！想送你的手一個禮拜天的話，資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"},{"l":"拍法","x":"第 1 格直接上字或用旁白的聲音，客人不入鏡","k":"text"}],"info":"擴散（聖誕週）｜留言關鍵字 GIFT｜約 10 秒，不講話，配熱門音樂｜IG、TikTok、YouTube 發同一支","img":null,"checks":0},{"id":"42a61470621081b6b0f3f79b769f957f","name":"C35｜WORKSHOP｜當了 6 年針灸師，我怎麼看按摩師的手","tags":["IG 貼文"],"date":"2026-12-23","nd":"2026-12-23","parts":[{"l":"Caption（貼在 IG 內文）","x":"Your hands are your tools: fingers, wrists and forearms, all day, every day.\n\nEarly in my career, I had swollen, stiff fingers. Studying Chinese medicine and acupuncture made me pay much closer attention to how my body responds to the work. Six years as an acupuncturist have changed how I think about massage therapists' hands.\n\nTwo simple checks for this week:\n→ After work: notice any unusual swelling, numbness or pain in your hands.\n→ Next shift: notice which techniques make your hands particularly tired.\n\nYou're not diagnosing anything, just collecting information about how you work. If symptoms persist or get worse, please get a professional assessment.\n\nHand care isn't only what you do after the shift. It also starts with how you work.\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"你的雙手就是你的工具：手指、手腕、前臂，每天都在用。\n\n剛入行時，我也曾手指腫脹、僵硬。後來學習中醫與針灸，讓我更留意身體對工作的反應。當了 6 年針灸師，我對按摩師的雙手有了不一樣的看法。\n\n這週可以做兩個簡單檢查：\n→ 下班後：留意手部有沒有異常腫脹、麻木或疼痛。\n→ 下一次上班：留意哪些手法讓你的手特別容易累。\n\n這不是自我診斷，只是在收集「你怎麼工作」的資訊。如果症狀持續或加重，請尋求專業評估。\n\n手部照顧不只是下班後做什麼，也要從工作方式開始。\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"12/23（三）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發","img":{"l":"03_C35-HANDS｜12-23","u":"https://drive.google.com/drive/folders/1kV-3qg6UhK7Winu4rDAy6wDVMbwbbZaK"},"checks":0},{"id":"42661470621081e28ffac6ab5962f713","name":"C32｜2027｜1/17 你可能會想問的｜配 R32","tags":["IG 貼文"],"date":"2026-12-27","nd":"2026-12-27","parts":[{"l":"每頁文字｜English（做圖用）","x":"P1 Cover: Think you're not strong enough to press deep? Jan 17 is made for you. Here's what you might want to know\n\nP2: Who is it for? Massage therapists and anyone who works on bodies with their hands. New grads and people 15 years in are both welcome\n\nP3: Do I need to be strong? No. We practice using your legs and body weight, so your hands don't have to work so hard\n\nP4: What language? English and Mandarin. Ask in whichever is easier for you\n\nP5: When and where? Sunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto. I'll send the address a week before\n\nP6: What do I get? A handout, a small massage tool and a certificate. Bring your own lunch\n\nP7: How much? Can I get my money back? CAD 350 + tax. Money back until Jan 3. If fewer than 4 people sign up by Jan 8, everyone gets their money back\n\nP8: Only 6 spots · Comment 2027 and I'll send you the sign-up link","k":"text"},{"l":"每頁文字｜中文","x":"P1 封面：覺得自己力氣不夠、按不深的，最適合來 1/17。你可能會想問這些\n\nP2：適合誰？按摩師，還有其他用手幫人照顧身體的治療師。剛畢業、做了十幾年都可以\n\nP3：要很有力氣嗎？不用。我們練的就是用腿和身體的重量，手不用硬撐\n\nP4：用什麼語言上課？中文、英文都可以，用你習慣的語言問就好\n\nP5：時間地點？1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多。地址前一個禮拜傳給你\n\nP6：有什麼東西？講義、一個小按摩工具、上完課的證書。午餐自己帶\n\nP7：多少錢？可以退嗎？350 加幣＋稅。1/3 以前可以全部退費。1/8 還不到 4 個人，錢全部退給大家\n\nP8：只收 6 個人。留言 2027，我把報名連結傳給你","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"Think you're not strong enough to press deep? Jan 17 is made for you. Here's everything you need to know about Sunday, Jan 17 in Toronto. Save it, or send it to a friend who'd want to come. Comment 2027 for the sign-up link #RMT #massagetherapist #TorontoRMT #bodymechanics #massageworkshop","k":"code"},{"l":"Caption 中文意思","x":"覺得自己力氣不夠、按不深的，最適合來 1/17。你想知道的都在這裡。存起來，或傳給會想來的同事。留言 2027 拿報名連結","k":"text"},{"l":"私訊回覆｜English","x":"Happy New Year, [name]! Here's everything for Jan 17:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"新年快樂 [名字]！1/17 的資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"配 12/29 的 R32｜留言關鍵字 2027｜8 張，版型沿用 C12～C21｜圖還沒做","img":null,"checks":0},{"id":"4266147062108129b5bdcbe2e83a99b7","name":"R32｜2027｜做了十幾年，最該重學怎麼站","tags":["IG Reels"],"date":"2026-12-29","nd":"2026-12-29","parts":[{"l":"字卡","x":"15 years in? You may need the first-day lesson the most｜做了十幾年？你最需要重學的，常常是第一堂課","k":"text"},{"l":"中文稿","x":"做了十幾年的按摩師，最需要回頭重學的，常常是新手第一堂課就教的事：怎麼站\n\n新手剛學怎麼站，都還站得很好。做了十年，壞習慣早就改不掉了：拇指先壓、肩膀先抬、重量都放在前腳，自己也感覺不到。我做到第 11 年，每次要按深之前，還是會先看一眼自己的腳。現在一天 4 到 5 個客人，手還很好用\n\n2027 年的第一堂課，1 月 17 日禮拜天，早上 10 點到下午 5 點，在多倫多，我會花一整天在按摩床旁邊把這些教給你。剛畢業也好，做了十幾年也好，只要下班手會痛，這堂課就是為你開的。中文、英文都可以問，只收 6 個人。1 月 3 日以前改變主意，錢全部退給你\n\n一天的課沒辦法解決所有問題。我想讓你帶回家的，是一套用身體的方法，讓你有機會把這份工作再做 10 年。先有力氣照顧自己，才有力氣照顧別人\n\n留言「2027」，我把報名連結傳給你","k":"text"},{"l":"English 稿（照這版拍）","x":"15 years in? The lesson you may need most is the one new grads learn on day one: how to stand\n\nNew grads stand well because they just learned it. After ten years, bad habits stick. The thumb pushes first, the shoulders go up, the weight stays on the front foot, and we can't feel it anymore. I'm in my 11th year, and I still look at my feet before I press deep. I see 4 to 5 clients a day, and my hands still feel good\n\nFirst month of 2027: Sunday, January 17, 10 to 5, in Toronto. I'll spend a full day at the table teaching you this. New grad or 15 years in, if your hands hurt after work, this class is for you. English and Mandarin, only 6 spots. Change your mind before January 3, and you get all your money back\n\nOne day can't fix everything. What I want you to take home is a way to use your body that gives you a real chance at doing this job for another 10 years. Take care of yourself first, so you have something left for others\n\nComment 2027 and I'll send you the sign-up link","k":"text"},{"l":"Caption（貼在 IG 內文）","x":"15 years in? The lesson you may need most is the one new grads learn on day one. New grad or 15 years in, if your hands hurt after work, this one's for you. Sunday, Jan 17, 10 to 5, Toronto. English and Mandarin, 6 spots, money back until Jan 3. Comment 2027 or tap the link in my bio #RMT #massagetherapist #TorontoRMT #bodymechanics #newyear","k":"code"},{"l":"私訊回覆｜English","x":"Happy New Year, [name]! Here's everything for Jan 17:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: how to press deep with your legs and body weight, when to switch to your forearm or elbow, and Chinese medicine tips for your hands\nOnly 6 spots. You can ask in English or Mandarin\nCAD 350 + tax. Money back until Jan 3\n\nSign up here: https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"新年快樂 [名字]！1/17 的資訊在這裡：\n\n1/17 身體出力實作課（Hands-On Body Mechanics Workshop）\n1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：怎麼用腿和身體的重量按深、什麼時候換小手臂或手肘，還有照顧手的中醫方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅，1/3 以前可以全部退費\n\n報名連結：https://acu-s-site-165c.thinkific.com/courses/toronto-workshop\n\n想問一下，你做按摩師多久了","k":"code"},{"l":"拍法","x":"對鏡頭口播，片尾疊報名資訊字卡：Sun Jan 17 · 10–5 · 6 spots · Money back until Jan 3","k":"text"}],"info":"收單總結（1/3 退費截止前）｜留言關鍵字 2027｜口播約 65 秒｜配 12/27 的 C32｜IG、TikTok、YouTube 發同一支","img":null,"checks":0},{"id":"42a61470621081c293f6ebcca656c57a","name":"C40｜WORKSHOP｜350 加幣的發力課值得嗎","tags":["IG 貼文"],"date":"2026-12-30","nd":"2026-12-30","parts":[{"l":"Caption（貼在 IG 內文）","x":"Is a CAD 350 body mechanics workshop worth it? Fair question. Here's what you're actually paying for.\n\nIf you're already trained in massage, you know the techniques. What's harder to find is someone watching you do them and telling you what they see.\n\nIn this one-day workshop, we'll:\n→ practise stance and weight transfer, and look at how your body works as you apply pressure\n→ practise choosing between thumbs, forearms and elbows for different techniques\n→ keep it to 6 people, so there's time to practise, ask questions and get individual feedback\n\nIt's for massage practitioners early in their careers, or anyone who wants to review habits they've had for years.\n\nOne-day hands-on workshop · 6 participants · CAD 350 + tax · Toronto\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"花 350 加幣上一堂按摩發力課，值得嗎？這是個好問題，來看看你付的錢買到什麼。\n\n如果你已經受過按摩專業訓練，手法你都會。比較難得的是：有人在旁邊看你實際操作，告訴你他看到什麼。\n\n這堂一日課我們會：\n→ 練習站姿與重心轉移，觀察施力時身體怎麼配合\n→ 練習依手法選擇拇指、前臂或手肘\n→ 只收 6 人，讓你有時間練習、提問、得到個別回饋\n\n適合剛入行，或想重新檢查多年工作習慣的按摩從業者。\n\n一日實作課 · 首梯 6 人 · CAD 350＋稅 · 多倫多\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"12/30（三）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發","img":{"l":"04_C40-VALUE｜12-30","u":"https://drive.google.com/drive/folders/15humcAZFbWLi17PsLsHcQd-Jxund4xnT"},"checks":0},{"id":"42a614706210818093cbe6fd402e318f","name":"C36｜WORKSHOP｜以前以為變壯就能解決手痛","tags":["IG 貼文"],"date":"2027-01-03","nd":"2027-01-03","parts":[{"l":"Caption（貼在 IG 內文）","x":"I used to think getting stronger would fix my hand pain.\n\nEarly in my career, I worked six days a week and saw six to eight clients a day. So I did what everyone suggests: stretching, foam rolling, strength training. I even spent my days off taking more classes.\n\nAnd I was still exhausted.\n\nWhat I changed, slowly: I reduced my workload, studied acupuncture, tai chi and qigong, and gradually adjusted my stance, my weight transfer, my rest schedule and my boundaries at work.\n\nExercise is still valuable. I'm not telling you to quit the gym. But if you're doing everything \"right\" and still running on empty, your workload and your body mechanics deserve a look too.\n\nNew year, good time for a check-in. What's one thing you'd change about how you work in 2027?\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"我以前以為，變強壯就能解決手痛。\n\n剛入行時，我一週工作 6 天，一天 6 到 8 位客人。所以我做了大家都會建議的事：伸展、滾筒、重量訓練，連休假都拿去上課。\n\n結果我還是累到不行。\n\n後來我慢慢改變的是：減少工作量、學習針灸、太極與氣功，逐步調整站姿、重心、休息時間和工作界線。\n\n運動仍然有價值，我不是叫你別去健身房。但如果你什麼都「做對了」還是很累，工作負荷和發力習慣也值得一起檢查。\n\n新的一年，正好檢查一下。2027 年你最想改變哪一個工作習慣？\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"1/3（日）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發","img":{"l":"05_C36-STRENGTH｜1-3","u":"https://drive.google.com/drive/folders/1BRVxT5CpORiLBXN-xtY_el34wAggR5m0"},"checks":0},{"id":"42a61470621081a1b275fc935193fae9","name":"C38｜WORKSHOP｜客人比你壯，怎麼按深","tags":["IG 貼文"],"date":"2027-01-06","nd":"2027-01-06","parts":[{"l":"Caption（貼在 IG 內文）","x":"\"Can you go a little deeper?\" When your client is much bigger than you, that request can feel like a test of strength.\n\nBe honest: do you instinctively push harder with your arms?\n\nPressure isn't only about strength. Table height, stance, contact area and technique all affect how you apply it. Three things to check:\n\n1. Table: does your table height let you perform this technique comfortably?\n2. Stance: do your stance and weight transfer feel stable?\n3. Contact: where appropriate, could your forearm do the work? Keep checking your client's comfort as you go.\n\nFinding a way of working that suits your body takes practice and feedback, and that's exactly what we'll do at the table on Jan 17.\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"「可以再深一點嗎？」客人比你壯很多的時候，這句話很像在考你的力氣。\n\n老實說：你是不是會下意識用手臂更用力？\n\n施力不只跟力氣有關。床高、站姿、接觸面和手法都會影響你怎麼出力。檢查三件事：\n\n1. 床高：現在的高度能讓你舒服地完成這個手法嗎？\n2. 站姿：站距和重心轉移穩不穩？\n3. 接觸面：適合的部位，可以改用前臂嗎？過程中持續確認客人的舒適度。\n\n找到適合自己身材的操作方式，需要實際練習和回饋，這正是 1/17 我們要在按摩床旁做的事。\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"1/6（三）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發","img":{"l":"06_C38-DEEP｜1-6","u":"https://drive.google.com/drive/folders/1sUz-qR2XXYk2GX4qPiQxCFZxijB0-NQS"},"checks":0},{"id":"42a61470621081a982a7d09086f1ec2b","name":"C41｜WORKSHOP｜一天六位按摩師，課堂上做什麼","tags":["IG 貼文"],"date":"2027-01-08","nd":"2027-01-08","parts":[{"l":"Caption（貼在 IG 內文）","x":"What actually happens in a one-day workshop with six massage therapists? Here's the plan.\n\nIt's hands-on, at the massage table, not a lecture.\n\nPractice 1: explore stance and weight transfer that suit your body\nPractice 2: explore when to use thumbs, forearms and elbows\nPractice 3: adjust table height and working position for different techniques\nPractice 4: pay attention to client feedback, your own effort and hand care\n\nThe goal is simple: you leave with specific techniques you can keep practising at work.\n\nBring your own questions. They're welcome in English or Mandarin.\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"一天、六位按摩師，課堂上到底會做什麼？以下是規劃。\n\n這是在按摩床旁的實作課，不是講座。\n\n練習一：找出適合自己的站姿與重心轉移\n練習二：比較拇指、前臂和手肘的使用時機\n練習三：依手法調整按摩床高度與工作位置\n練習四：留意客人回饋、自己的施力感受與手部照顧\n\n目標很簡單：讓你回到工作現場後，有具體的方法可以繼續練習。\n\n帶著你自己的問題來，中英文都可以問。\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"1/8（五）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發｜1/8 是滿 4 人檢查點，不到 4 人延期的話，這篇改發延期公告，後面 C39、C34、C42 先停","img":{"l":"07_C41-INSIDE｜1-8","u":"https://drive.google.com/drive/folders/16yd9ZDMxbg2xyhkEX77wFIl11Q5UyuL8"},"checks":0},{"id":"42a6147062108138a609e0dbe62a631f","name":"C39｜WORKSHOP｜施力時看一下手腕","tags":["IG 貼文"],"date":"2027-01-10","nd":"2027-01-10","parts":[{"l":"Caption（貼在 IG 內文）","x":"Massage therapists: next time you're working with your palm, take a look at your wrist.\n\nA quick side-view check:\n→ Does your wrist stay bent back (extended) for long stretches?\n→ Where are your shoulder, elbow and wrist in relation to each other?\n\nSmall changes can shift this. For some techniques, changing where you stand or your table height may change your wrist posture. Where appropriate, try a different contact surface, such as your forearm.\n\nGrab a colleague, try a few versions, and compare comfort and control.\n\nIf wrist pain or numbness persists or gets worse, please get a professional assessment first.\n\nSave this for your next practice session.\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"按摩師：下次用手掌操作時，看一下你的手腕。\n\n從側面快速檢查：\n→ 手腕是不是長時間往後彎？\n→ 肩膀、手肘和手腕的相對位置在哪裡？\n\n小調整就可能有差。有些手法，改變站位或床高，手腕姿勢就會跟著改變。適合的部位，也可以試試改用前臂等不同接觸面。\n\n找同事一起試幾種方式，比較舒適度和控制感。\n\n如果手腕已經持續疼痛、麻木或症狀加重，請先尋求專業評估。\n\n先存起來，下次練習時用。\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"1/10（日）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發｜1/8 不到 4 人延期的話先不發","img":{"l":"08_C39-WRIST｜1-10","u":"https://drive.google.com/drive/folders/1JYtaVqy7bStdWiblsdMJlLqWlnhmh5Ou"},"checks":0},{"id":"42a61470621081f1b371e6f5851518f5","name":"C34｜WORKSHOP｜按摩床高度適合你的手法嗎","tags":["IG 貼文"],"date":"2027-01-13","nd":"2027-01-13","parts":[{"l":"Caption（貼在 IG 內文）","x":"Is your massage table the right height for the technique you're doing right now?\n\nBack work, foot work and deep tissue may all call for different working positions, so there isn't one \"correct\" height.\n\nTry this:\n1. If you're often reaching across the client, check where you're standing first.\n2. Move your feet to cut down how far you need to reach.\n3. Compare how your shoulders, back and wrists feel at different table heights.\n4. Choose a height that supports control and your client's comfort.\n\nThere is no single table height that suits every body and every technique. Table height is one of the things we'll practise this Sunday.\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"你的按摩床高度，適合你現在做的手法嗎？\n\n按背、按腳和深層按摩，需要的工作位置可能都不一樣，所以沒有一個「標準」高度。\n\n試試看：\n1. 如果你常常要伸手去夠客人，先檢查自己站在哪裡。\n2. 移動腳步，縮短需要伸手的距離。\n3. 比較不同床高下，肩膀、腰背和手腕的感受。\n4. 選一個能讓你保持控制、也符合客人舒適度的高度。\n\n床高沒有適合所有身材和所有手法的單一答案。這也是這個星期日課堂上會練習的內容之一。\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"1/13（三）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發｜文案寫「this Sunday」，只能在 1/11～1/16 之間發｜1/8 不到 4 人延期的話先不發","img":{"l":"09_C34-TABLE｜1-13","u":"https://drive.google.com/drive/folders/1z7XkcMWtUVvRPGZbNwizyROcO6r22Mxp"},"checks":0},{"id":"42a61470621081079ab4f88342c3bb58","name":"C42｜WORKSHOP｜還想再做 10 年按摩嗎（最後報名）","tags":["IG 貼文"],"date":"2027-01-15","nd":"2027-01-15","parts":[{"l":"Caption（貼在 IG 內文）","x":"Want to keep practising massage for another 10 years? Start by looking at how you work today.\n\nI once saw eight clients in one day and came home too exhausted to get up from the floor. Experiences like that made me take my workload and body mechanics seriously.\n\nThis Sunday, I'm hosting a one-day hands-on workshop in Toronto. If you already practise massage, bring your own technique questions and we'll work on them at the table.\n\nSix participants · CAD 350 + tax · Questions welcome in English or Mandarin\n\nNot sure if it's right for you? Message me about your experience and what you'd like to work on.\n\nHands-On Body Mechanics Workshop\nSunday, Jan 17, 2027 · Toronto · 6 participants\nDM me \"WORKSHOP\" or tap the link in bio for details.\n\n#RMT #massagetherapist #bodymechanics #TorontoRMT #massageworkshop","k":"code"},{"l":"中文對照","x":"還想再當 10 年按摩師嗎？從檢查你現在的工作方式開始。\n\n我曾經一天接 8 位客人，回家累到躺在地上起不來。這些經歷讓我開始認真看待工作負荷和發力方式。\n\n這個星期日，我會在多倫多帶一場一日實作課。如果你已經在做按摩，帶著你自己的操作問題來，我們在按摩床旁一起練。\n\n首梯 6 人 · CAD 350＋稅 · 中英文皆可提問\n\n不確定適不適合你？先私訊我你的工作經驗和想改善的問題。\n\n一日身體發力實作課｜2027/1/17（日）· 多倫多 · 首梯 6 人｜私訊「WORKSHOP」或點主頁連結了解詳情。","k":"text"},{"l":"私訊回覆｜English","x":"Hi [name]! Thanks for reaching out. Here are the details:\n\nHands-On Body Mechanics Workshop\nSunday, January 17, 2027, 10 AM to 5 PM (check-in at 9:45), Toronto\nOne full day at the table: stance and weight transfer, when to use your thumbs, forearms or elbows, table height, and hand care\nOnly 6 spots. Questions welcome in English or Mandarin\nCAD 350 + tax\n\nSign up here: https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\nCan I ask, how long have you been a massage therapist","k":"code"},{"l":"私訊回覆｜中文","x":"嗨 [名字]！謝謝你私訊我，資訊在這裡：\n\n一日身體發力實作課（Hands-On Body Mechanics Workshop）\n2027 年 1 月 17 日禮拜天，早上 10 點到下午 5 點（9:45 報到），在多倫多\n一整天在按摩床旁邊練：站姿和重心轉移、什麼時候用拇指、小手臂或手肘、床的高度、照顧手的方法\n只收 6 個人，中文、英文都可以問\n350 加幣＋稅\n\n報名連結：https://www.acuflowbodywork.com/pages/toronto-workshop-jan-17\n\n想問一下，你做按摩師多久了","k":"code"}],"info":"1/15（五）發｜關鍵字 WORKSHOP（私訊或留言都算）｜8 張圖｜發之前先傳給 Nana，等她回了再發｜最後報名，文案寫「This Sunday」，只能在 1/11～1/16 之間發｜1/8 不到 4 人延期的話先不發","img":{"l":"10_C42-LASTCALL｜1-15","u":"https://drive.google.com/drive/folders/1LIKaUdsXT2HcrJFFFZqsjU6q1yonlNHs"},"checks":0},{"id":"3ee614706210811ca940f8aaef85bb04","name":"C13｜SLOW｜下手太快客人會縮，慢進去的 5 個步驟｜配 R13","tags":["IG 貼文"],"date":"2027-01-24","nd":"2027-01-24","parts":[]},{"id":"3ee61470621081fdae27ed12e69ae1d9","name":"C15｜POINTS｜做肩頸，多停這 6 個位置｜配 R15","tags":["IG 貼文"],"date":"2027-01-31","nd":"2027-01-31","parts":[]},{"id":"3ee614706210814580aed7af283a69ae","name":"C17｜HANDS｜肩膀很緊的客人，先花 3 分鐘看他的手｜配 R17","tags":["IG 貼文"],"date":"2027-02-07","nd":"2027-02-07","parts":[]},{"id":"3ee614706210815993e6d4a70ac5881c","name":"C18｜WARMUP｜第一個客人上床前，3 分鐘暖身｜配 R18","tags":["IG 貼文"],"date":"2027-02-14","nd":"2027-02-14","parts":[]},{"id":"3ee614706210818295dfe6cd8c7abfdd","name":"C20｜TABLE｜床的高度不對，腰和肩會知道｜配 R20","tags":["IG 貼文"],"date":"2027-02-21","nd":"2027-02-21","parts":[]}],"syncedAt":"2026-12-03T02:03:50.944Z","savedAt":""}</script>
+<script id="app">(function(){
+'use strict';
+var DOW=['一','二','三','四','五','六','日'];
+var CAT={'IG Reels':{s:'Reels',how:'照「English（照這版拍）」對鏡頭拍，片尾關鍵字講清楚。發的時候貼 Caption。'},'IG 貼文':{s:'輪播',how:'先打開圖檔資料夾把 8 張圖照順序存下來，上傳到 IG，再貼 Caption。'},'IG 限動':{s:'限動',how:'照順序一則一則發。'},'小紅書':{s:'小紅書',how:'圖文筆記，不放導流的字。'},'FB 長文':{s:'FB 長文',how:'整篇複製貼到 FB。'}};
+var KEYS=['IG Reels','IG 貼文','IG 限動','小紅書','FB 長文'];
+
+/* ---------- parsing a Notion page (shared with tests) ---------- */
+function pad2(n){n=String(parseInt(n,10));return n.length<2?'0'+n:n;}
+function inl(s){
+  return String(s).replace(/<\/?b>/g,'').replace(/\*\*/g,'').replace(/\[([^\]]*)\]\(([^)]*)\)/g,function(m,a,u){return a+(u&&u!==a?'（'+u+'）':'');})
+    .replace(/\\([\\`*_{}\[\]()#+\-.!|>~<])/g,'$1').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+}
+function splitName(name){
+  var p=String(name||'').split('｜');
+  if(p.length>=3&&/^[A-Za-z]+\d+$/.test(p[0].trim()))return {code:p[0].trim(),kw:p[1].trim(),title:p.slice(2).join('｜').trim()};
+  return {code:'',kw:'',title:String(name||'')};
+}
+function contentOf(text){
+  var s=String(text||''),a=s.indexOf('<content>'),b=s.lastIndexOf('</content>');
+  if(a>=0&&b>a)return s.slice(a+9,b);
+  return s;
+}
+function parsePage(text){
+  var lines=contentOf(text).replace(/\r/g,'').split('\n');
+  var out={info:'',img:null,parts:[],checks:0},sec=null,sub='',buf=[],inCode=false,code=[],skip=false,i,raw,m,t;
+  function flush(){
+    if(buf.length&&sec!==null){out.parts.push({l:sec,x:buf.join('\n\n'),k:'text'});}
+    buf=[];
+  }
+  for(i=0;i<lines.length;i++){
+    raw=lines[i];
+    if(inCode){
+      if(/^\s*```\s*$/.test(raw)){
+        inCode=false;
+        if(!skip)out.parts.push({l:(sec||'')+(sub?'｜'+sub:''),x:code.join('\n').replace(/\s+$/,''),k:'code'});
+        code=[];sub='';continue;
+      }
+      code.push(raw);continue;
+    }
+    if(/^\s*```/.test(raw)){if(!skip)flush();inCode=true;code=[];continue;}
+    m=/^#{1,4}\s+(.*)$/.exec(raw);
+    if(m){
+      if(!skip)flush();
+      t=inl(m[1]).trim();
+      skip=/待確認/.test(t);
+      sec=t;sub='';continue;
+    }
+    t=raw.trim();
+    if(!t||t==='<p />'||t==='<empty-block/>')continue;
+    if(skip){if(/^-\s*\[\s?\]/.test(t))out.checks++;continue;}
+    m=/^<b>([^<]+)<\/b>\s*[：:]\s*(.*)$/.exec(t)||/^\*\*([^*]+)\*\*\s*[：:]\s*(.*)$/.exec(t);
+    if(m&&sec===null){
+      var lab=m[1].trim(),val=m[2];
+      if(lab==='發布資訊'){out.info=inl(val).trim();continue;}
+      var lk=/\[([^\]]*)\]\((https:\/\/[^)\s]+)\)/.exec(val);
+      if(lab==='圖檔'&&lk){out.img={l:inl(lk[1]).trim(),u:lk[2]};continue;}
+      out.parts.push({l:lab,x:inl(val).trim(),k:'text'});continue;
+    }
+    m=/^<b>([^<]+)<\/b>$/.exec(t)||/^\*\*([^*]+)\*\*$/.exec(t);
+    if(m&&sec!==null){flush();sub=m[1].trim();continue;}
+    if(sec!==null){
+      var li=/^(\d+\.|[-→•])\s/.test(t);
+      if(li&&buf.length&&/^(\d+\.|[-→•])\s/.test(buf[buf.length-1].split('\n').pop()))buf[buf.length-1]+='\n'+inl(t);
+      else buf.push(inl(t));
+    }
+  }
+  if(!skip)flush();
+  return out;
+}
+function pageText(res){
+  function pick(v){
+    if(!v)return '';
+    if(typeof v==='string'){var s=v.trim();if(s.charAt(0)==='{'){try{var o=JSON.parse(s);if(typeof o.text==='string')return o.text;}catch(x){}}return v;}
+    if(typeof v==='object'&&typeof v.text==='string')return v.text;
+    return '';
+  }
+  var t=pick(res&&res.payload);if(t)return t;
+  var bl=(res&&res.content)||[];
+  for(var i=0;i<bl.length;i++)if(bl[i]&&bl[i].type==='text'){t=pick(bl[i].text);if(t)return t;}
+  return '';
+}
+function rowsOf(res){
+  function pick(v){
+    if(!v)return null;
+    if(typeof v==='string'){try{return JSON.parse(v);}catch(x){return null;}}
+    if(typeof v==='object')return v;
+    return null;
+  }
+  var o=pick(res&&res.payload);
+  if(!o){var bl=(res&&res.content)||[];for(var i=0;i<bl.length&&!o;i++)if(bl[i]&&bl[i].type==='text')o=pick(bl[i].text);}
+  return o&&o.results?o.results:null;
+}
+function idOf(url){var m=/([0-9a-f]{32})(?:[?#].*)?$/i.exec(String(url||'').replace(/-/g,''));return m?m[1].toLowerCase():'';}
+function tagsOf(v){if(Array.isArray(v))return v;try{var a=JSON.parse(v||'[]');return Array.isArray(a)?a:[];}catch(x){return [];}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function buildHtml(state,css,js){
+  var json=JSON.stringify(state).replace(/</g,'\\u003c');
+  return '<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>'+esc(state.title)+'</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">\n<style id="css">'+css+'</style>\n</head>\n<body>\n<div id="root"><p style="padding:24px 16px;color:#6b675f">行事曆載入中…</p></div>\n<script id="state" type="application/json">'+json+'</'+'script>\n<script id="app">'+js+'</'+'script>\n</body>\n</html>\n';
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={parsePage:parsePage,splitName:splitName,pageText:pageText,rowsOf:rowsOf,idOf:idOf};return;}
+
+/* ---------- page ---------- */
+function $(id){return document.getElementById(id);}
+var cssText=$('css').textContent,jsText=$('app').textContent;
+var state=JSON.parse($('state').textContent);
+var now=new Date();
+var ui={y:now.getFullYear(),m:now.getMonth(),view:(window.innerWidth<760?'list':'month'),on:{},edit:false,canEdit:false,open:null,status:'',statusKind:'',busy:false};
+var caps={artifact:null,mcp:null};
+
+function iso(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function fromIso(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function niceDate(s){var d=fromIso(s);return (d.getMonth()+1)+'/'+d.getDate()+'（'+DOW[(d.getDay()+6)%7]+'）';}
+function catOf(it){return (it.tags&&it.tags[0])||'其他';}
+function kOf(c){var i=KEYS.indexOf(c);return 'k'+(i<0?3:Math.min(i,3));}
+function shortOf(c){return CAT[c]?CAT[c].s:c;}
+function itemOf(id){for(var i=0;i<state.items.length;i++)if(state.items[i].id===id)return state.items[i];return null;}
+function visible(it){return ui.on[catOf(it)]!==false;}
+function moved(){return state.items.filter(function(it){return it.date!==it.nd;});}
+function el(tag,attrs,kids){
+  var n=document.createElement(tag),k;
+  if(attrs)for(k in attrs){
+    if(!Object.prototype.hasOwnProperty.call(attrs,k)||attrs[k]==null)continue;
+    if(k==='class')n.className=attrs[k];
+    else if(k==='text')n.textContent=attrs[k];
+    else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);
+    else n.setAttribute(k,attrs[k]);
+  }
+  if(kids)for(var i=0;i<kids.length;i++)if(kids[i])n.appendChild(kids[i]);
+  return n;
+}
+function safeUrl(u){return /^https:\/\//.test(String(u||''))?u:null;}
+function setStatus(t,kind){ui.status=t||'';ui.statusKind=kind||'';var s=$('status');if(s){s.textContent=ui.status;s.className='status'+(ui.statusKind?' '+ui.statusKind:'');}}
+
+function move(id,date){var it=itemOf(id);if(!it||!date)return;it.date=date;render();}
+function card(it,big){
+  var nm=splitName(it.name),c=catOf(it);
+  var b=el('button',{type:'button','class':'grp '+kOf(c)+(big?' big':'')+(it.date!==it.nd?' moved':''),onclick:function(){openItem(it.id);}},[
+    el('span',{'class':'gc',text:nm.code||shortOf(c)}),
+    el('span',{'class':'gt',text:nm.title}),
+    el('span',{'class':'gk',text:shortOf(c)+(nm.kw?'・關鍵字 '+nm.kw:'')+(c==='IG 貼文'?(it.img?'・圖好了':'・圖還沒做'):'')})
+  ]);
+  b.setAttribute('aria-label',(big?niceDate(it.date)+' ':'')+shortOf(c)+' '+(nm.code||'')+' '+nm.title);
+  if(ui.edit){
+    b.setAttribute('draggable','true');
+    b.addEventListener('dragstart',function(e){try{e.dataTransfer.setData('text/plain',it.id);e.dataTransfer.effectAllowed='move';}catch(x){}b.classList.add('dragging');});
+    b.addEventListener('dragend',function(){b.classList.remove('dragging');});
+  }
+  return b;
+}
+function dropZone(node,date){
+  if(!ui.edit)return;
+  node.addEventListener('dragover',function(e){e.preventDefault();node.classList.add('over');});
+  node.addEventListener('dragleave',function(){node.classList.remove('over');});
+  node.addEventListener('drop',function(e){e.preventDefault();node.classList.remove('over');var id='';try{id=e.dataTransfer.getData('text/plain');}catch(x){}if(id)move(id,date);});
+}
+function byDate(){
+  var map={},d;
+  state.items.forEach(function(it){if(!it.date||!visible(it))return;(map[it.date]=map[it.date]||[]).push(it);});
+  for(d in map)map[d].sort(function(a,b){return KEYS.indexOf(catOf(a))-KEYS.indexOf(catOf(b));});
+  return map;
+}
+function nextUp(){
+  var map=byDate(),today=iso(new Date()),keys=Object.keys(map).filter(function(k){return k>=today;}).sort();
+  if(!keys.length)return null;
+  var k=keys[0],chips=el('div',{'class':'chips'});
+  map[k].forEach(function(it){chips.appendChild(card(it,true));});
+  return el('section',{'class':'next','aria-label':'接下來要發'},[el('h2',{text:(k===today?'今天要發　':'下一篇　')+niceDate(k)}),chips]);
+}
+function monthView(){
+  var map=byDate(),first=new Date(ui.y,ui.m,1),off=(first.getDay()+6)%7,days=new Date(ui.y,ui.m+1,0).getDate();
+  var weeks=Math.ceil((off+days)/7),grid=el('div',{'class':'grid'}),i,d,key,cell,today=iso(new Date());
+  for(i=0;i<7;i++)grid.appendChild(el('div',{'class':'dow',text:'週'+DOW[i]}));
+  for(i=0;i<weeks*7;i++){
+    d=new Date(ui.y,ui.m,1-off+i);key=iso(d);
+    cell=el('div',{'class':'cell'+(d.getMonth()!==ui.m?' out':'')+(key===today?' today':'')},[el('span',{'class':'num',text:(d.getDate()===1?(d.getMonth()+1)+'/1':String(d.getDate()))})]);
+    (map[key]||[]).forEach(function(it){cell.appendChild(card(it,false));});
+    dropZone(cell,key);
+    grid.appendChild(cell);
+  }
+  return grid;
+}
+function listView(){
+  var map=byDate(),keys=[],k,wrap=el('div',{'class':'list'}),today=iso(new Date()),pre=ui.y+'-'+pad2(ui.m+1)+'-';
+  for(k in map)if(k.slice(0,8)===pre)keys.push(k);
+  keys.sort();
+  if(!keys.length){wrap.appendChild(el('div',{'class':'empty',text:'這個月還沒有排文案。'}));return wrap;}
+  keys.forEach(function(key){
+    var chips=el('div',{'class':'chips'});
+    map[key].forEach(function(it){chips.appendChild(card(it,true));});
+    var day=el('div',{'class':'day'+(key===today?' today':'')},[el('h3',{text:niceDate(key)+(key===today?'　今天':'')}),chips]);
+    dropZone(day,key);
+    wrap.appendChild(day);
+  });
+  return wrap;
+}
+function fmtTime(s){if(!s)return '';var d=new Date(s);if(isNaN(d))return '';return d.getFullYear()+'/'+pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());}
+
+function render(){
+  var root=$('root');while(root.firstChild)root.removeChild(root.firstChild);
+  var cats=[];state.items.forEach(function(it){var c=catOf(it);if(cats.indexOf(c)<0)cats.push(c);});
+  cats.sort(function(a,b){return KEYS.indexOf(a)-KEYS.indexOf(b);});
+  var seg=el('div',{'class':'seg',role:'group','aria-label':'檢視方式'},[
+    el('button',{type:'button','aria-pressed':String(ui.view==='month'),text:'月曆',onclick:function(){ui.view='month';render();}}),
+    el('button',{type:'button','aria-pressed':String(ui.view==='list'),text:'清單',onclick:function(){ui.view='list';render();}})
+  ]);
+  var filters=el('div',{'class':'filters',role:'group','aria-label':'篩選'});
+  cats.forEach(function(c){
+    filters.appendChild(el('button',{type:'button','class':'fchip '+kOf(c),'aria-pressed':String(ui.on[c]!==false),onclick:function(){ui.on[c]=(ui.on[c]===false);render();}},[el('span',{'class':'dot'}),el('span',{text:shortOf(c)})]));
+  });
+  var top=el('div',{'class':'top'},[
+    el('div',{'class':'row'},[el('h1',{text:state.title}),el('span',{'class':'spacer'}),seg]),
+    el('div',{'class':'row'},[
+      el('button',{type:'button','class':'btn icon','aria-label':'上個月',text:'‹',onclick:function(){ui.m--;if(ui.m<0){ui.m=11;ui.y--;}render();}}),
+      el('span',{'class':'month',text:ui.y+' 年 '+(ui.m+1)+' 月'}),
+      el('button',{type:'button','class':'btn icon','aria-label':'下個月',text:'›',onclick:function(){ui.m++;if(ui.m>11){ui.m=0;ui.y++;}render();}}),
+      el('button',{type:'button','class':'btn',text:'今天',onclick:function(){var t=new Date();ui.y=t.getFullYear();ui.m=t.getMonth();render();}}),
+      el('span',{'class':'spacer'}),filters
+    ])
+  ]);
+  if(ui.canEdit){
+    var mv=moved().length;
+    top.appendChild(el('div',{'class':'editbar'},[el('div',{'class':'row'},[
+      el('button',{type:'button','class':'btn',text:ui.edit?'結束調整':'調整排程',onclick:function(){ui.edit=!ui.edit;render();}}),
+      el('button',{type:'button','class':'btn',text:'從 Notion 同步',disabled:(ui.busy||mv)?'':null,onclick:sync}),
+      mv?el('button',{type:'button','class':'btn',text:'還原日期',disabled:ui.busy?'':null,onclick:function(){state.items.forEach(function(it){it.date=it.nd;});render();setStatus('');}}):null,
+      el('button',{type:'button','class':'btn primary',text:mv?'改回 Notion 並發布（'+mv+' 篇）':'發布給 Nana 看',disabled:ui.busy?'':null,onclick:save}),
+      el('span',{'class':'status'+(ui.statusKind?' '+ui.statusKind:''),id:'status',role:'status',text:ui.status||(ui.edit?'把卡片拖到別的日期。手機可以點開卡片改日期。改完按右邊的按鈕，Notion 會一起改。':'只有你看得到這一排。Notion 改過文案，按「從 Notion 同步」，再按「發布給 Nana 看」。')})
+    ])]));
+  }
+  var wrap=el('div',{'class':'wrap'},[top,nextUp(),ui.view==='month'?monthView():listView(),
+    el('p',{'class':'note',text:'日期是多倫多時間。點卡片可以看完整文案、一鍵複製。'+(state.syncedAt?'文案上次從 Notion 更新：'+fmtTime(state.syncedAt)+'。':'')})]);
+  root.appendChild(wrap);
+  if(ui.open&&itemOf(ui.open))root.appendChild(sheet(itemOf(ui.open)));
+}
+
+/* ---------- copy sheet ---------- */
+function copyText(text,btn){
+  var old=btn.textContent;
+  function done(ok){btn.textContent=ok?'已複製':'複製不了，請自己選取文字';setTimeout(function(){btn.textContent=old;},1600);}
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand('copy');}catch(x){}
+    document.body.removeChild(ta);done(ok);
+  }
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},fallback);}else fallback();}catch(x){fallback();}
+}
+function openItem(id){ui.open=id;render();var c=document.querySelector('.sheet .close');if(c)c.focus();}
+function closeItem(){ui.open=null;render();}
+function sheet(it){
+  var nm=splitName(it.name),c=catOf(it);
+  var box=el('div',{'class':'sheet',role:'dialog','aria-modal':'true','aria-label':nm.title});
+  box.appendChild(el('div',{'class':'meta'},[
+    el('span',{'class':'pill '+kOf(c),text:shortOf(c)}),
+    el('span',{text:'排在 '+niceDate(it.date)+(it.date!==it.nd?'（還沒存）':'')}),
+    el('span',{'class':'spacer'}),
+    el('button',{type:'button','class':'btn close',text:'關閉',onclick:closeItem})
+  ]));
+  box.appendChild(el('h2',{text:(nm.code?nm.code+'｜':'')+nm.title}));
+  if(nm.kw)box.appendChild(el('p',{'class':'kw'},[el('span',{text:'留言／私訊關鍵字　'}),el('b',{text:nm.kw})]));
+  var how=el('div',{'class':'how'});
+  if(it.info)how.appendChild(el('div',null,[el('b',{text:'發布資訊：'}),el('span',{text:it.info})]));
+  if(CAT[c])how.appendChild(el('div',null,[el('b',{text:'怎麼發：'}),el('span',{text:CAT[c].how})]));
+  box.appendChild(how);
+  var parts=(it.parts||[]).slice(),capI=-1;
+  for(var i=0;i<parts.length;i++)if(/^Caption/i.test(parts[i].l)&&parts[i].k==='code'){capI=i;break;}
+  var cap=capI>=0?parts.splice(capI,1)[0]:null;
+  var isC=c==='IG 貼文';
+  if(isC||cap){
+    var post=el('div',{'class':'post'},[el('div',{'class':'pt',text:'發文的時候'})]);
+    if(isC){
+      if(it.img&&safeUrl(it.img.u)){
+        post.appendChild(el('div',{'class':'step'},[el('span',{'class':'sn',text:'1'}),el('span',{text:'下載輪播圖（'+it.img.l+'），照檔名 p1～p8 的順序上傳'}),el('a',{'class':'btn primary',href:it.img.u,target:'_blank',rel:'noopener',text:'打開圖檔資料夾'})]));
+      }else{
+        post.appendChild(el('div',{'class':'step'},[el('span',{'class':'sn',text:'1'}),el('span',{'class':'muted',text:'這篇的圖還沒做好，做好後這裡會出現圖檔連結'})]));
+      }
+    }
+    if(cap){
+      var cb=el('button',{type:'button','class':'btn primary',text:'複製 IG 內文'});
+      cb.addEventListener('click',function(){copyText(cap.x,cb);});
+      post.appendChild(el('div',{'class':'step'},[el('span',{'class':'sn',text:isC?'2':'1'}),el('span',{text:'貼上 IG 內文（Caption）'}),cb]));
+      post.appendChild(el('div',{'class':'px cap',text:cap.x}));
+    }
+    box.appendChild(post);
+  }
+  if(!parts.length&&!cap){
+    box.appendChild(el('p',{'class':'waiting',text:ui.canEdit?'這篇的文案還沒同步進來。按上面的「從 Notion 同步」。':'這篇的文案還在準備，晚一點再打開看看。'}));
+  }
+  parts.forEach(function(p){
+    var b=el('button',{type:'button','class':'btn',text:'複製'});
+    b.addEventListener('click',function(){copyText(p.x,b);});
+    box.appendChild(el('div',{'class':'part'+(p.k==='code'?' code':'')},[el('div',{'class':'ph'},[el('span',{'class':'pl',text:p.l}),el('span',{'class':'spacer'}),b]),el('div',{'class':'px',text:p.x})]));
+  });
+  if(ui.canEdit){
+    var inp=el('input',{type:'date','aria-label':'改排到哪一天',value:it.date||''});
+    var row=el('div',{'class':'mv'},[
+      inp,
+      el('button',{type:'button','class':'btn',text:'改到這一天',onclick:function(){if(inp.value){move(it.id,inp.value);setStatus('改好了，按「改回 Notion 並發布」才會存。');}}}),
+      el('a',{href:'https://app.notion.com/p/'+encodeURIComponent(it.id),target:'_blank',rel:'noopener',text:'在 Notion 打開這頁'})
+    ]);
+    if(it.checks)row.appendChild(el('span',{'class':'chk',text:'Notion 上還有 '+it.checks+' 項待確認（Nana 看不到）'}));
+    box.appendChild(row);
+  }
+  var veil=el('div',{'class':'veil',onclick:function(e){if(e.target===veil)closeItem();}},[box]);
+  return veil;
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.open)closeItem();});
+
+/* ---------- owner actions ---------- */
+function errMsg(code){
+  if(code==='needs_reauth')return 'Notion 的登入過期了，請到 claude.ai 的設定重新連接 Notion';
+  if(code==='server_not_connected'||code==='selection_required'||code==='server_not_found')return '這個帳號還沒連 Notion，請到 claude.ai 的設定加上連接器';
+  if(code==='not_in_manifest'||code==='approval_required'||code==='consent_required'||code==='blocked_by_policy'||code==='not_granted')return '沒有允許這個頁面使用 Notion';
+  if(code==='tool_error')return 'Notion 回了錯誤';
+  if(code==='server_unavailable'||code==='upstream_error'||code==='rate_limited')return 'Notion 暫時沒回應，等一下再試';
+  return '連 Notion 失敗';
+}
+function sync(){
+  if(ui.busy)return;
+  if(!caps.mcp){setStatus('這個畫面連不到 Notion。請在 claude.ai 裡打開這個頁面再同步。','warn');return;}
+  ui.busy=true;render();setStatus('讀取 Notion 行事曆…');
+  var t=new Date(),since=iso(new Date(t.getFullYear(),t.getMonth()-1,1));
+  var q={data:{mode:'rows',data_source_url:state.ds,filter:{type:'group',operator:'and',filters:[{type:'property',property:'Date',propertyType:'date',operator:'date_is_on_or_after',value:{type:'exact',value:since}}]},sort:[{property:'Date',direction:'ascending'}],limit:100}};
+  caps.mcp.callTool('Notion','notion-query-data-sources',q,{cache:false}).then(function(res){
+    var rows=rowsOf(res);
+    if(!rows)throw {code:'parse_rows'};
+    var fresh=rows.map(function(r){var d=r['date:Date:start']||'';return {id:idOf(r.url),name:r.Name||'',tags:tagsOf(r.Tags),date:d.slice(0,10),nd:d.slice(0,10),parts:[]};}).filter(function(x){return x.id&&x.date;});
+    var i=0,done=0,fails=0;
+    function one(){
+      if(i>=fresh.length)return Promise.resolve();
+      var it=fresh[i++];
+      return caps.mcp.callTool('Notion','notion-fetch',{id:it.id},{cache:false}).then(function(r){
+        var p=parsePage(pageText(r));it.info=p.info;it.img=p.img;it.parts=p.parts;it.checks=p.checks;
+      },function(){fails++;var old=itemOf(it.id);if(old){it.info=old.info;it.img=old.img;it.parts=old.parts;it.checks=old.checks;}}).then(function(){done++;setStatus('讀取文案 '+done+'／'+fresh.length+'…');return one();});
+    }
+    return Promise.all([one(),one(),one(),one()]).then(function(){
+      state.items=fresh;state.syncedAt=new Date().toISOString();ui.busy=false;
+      render();setStatus('同步完成，'+fresh.length+' 篇'+(fails?'，其中 '+fails+' 篇沒讀到，先保留舊的文案':'')+'。按「發布給 Nana 看」她才看得到。',fails?'warn':'ok');
+    });
+  }).catch(function(e){
+    ui.busy=false;render();
+    setStatus(e&&e.code==='parse_rows'?'讀到了行事曆，但格式看不懂，請把這句話回報給 Claude。':errMsg(e&&e.code)+'。','warn');
+  });
+}
+function publishNow(){
+  state.savedAt=new Date().toISOString();
+  return caps.artifact.publish(buildHtml(state,cssText,jsText));
+}
+function pubErr(e){
+  var c=e&&e.code;
+  if(c==='conflict')return '有人剛剛發布了新版本，頁面會重新載入，請再改一次。';
+  if(c==='too_large')return '內容太大，發布不了。';
+  if(c==='rate_limited')return '發布太頻繁，等一下再按一次。';
+  if(c==='not_writer'||c==='not_granted'||c==='consent_required'||c==='capability_disabled')return '這個畫面不能發布。';
+  return '發布失敗，請再按一次。';
+}
+function save(){
+  if(ui.busy||!caps.artifact)return;
+  var list=moved();
+  if(list.length&&!caps.mcp){setStatus('這個畫面連不到 Notion，日期改不回去。請在 claude.ai 裡打開這個頁面。','warn');return;}
+  ui.busy=true;render();
+  var i=0,bad=[];
+  function nextWrite(){
+    if(i>=list.length)return Promise.resolve();
+    var it=list[i++];setStatus('改 Notion 日期 '+i+'／'+list.length+'…');
+    return caps.mcp.callTool('Notion','notion-update-page',{page_id:it.id,command:'update_properties',properties:{'date:Date:start':it.date,'date:Date:is_datetime':0}}).then(function(){it.nd=it.date;},function(e){bad.push(splitName(it.name).code||it.name);}).then(nextWrite);
+  }
+  nextWrite().then(function(){
+    if(bad.length){ui.busy=false;render();setStatus(bad.join('、')+' 的日期沒改成功，Notion 沒有變。其他的已經改好，再按一次會重試。','warn');return;}
+    setStatus('發布中…');
+    return publishNow().then(function(){ui.busy=false;render();setStatus('已發布，頁面會自己重新載入。','ok');},function(e){ui.busy=false;render();setStatus(pubErr(e),'warn');});
+  });
+}
+function initCaps(){
+  var c=window.claude;
+  if(!c||typeof c.use!=='function')return;
+  function use(n){try{return Promise.resolve(c.use(n)).catch(function(){return null;});}catch(x){return Promise.resolve(null);}}
+  Promise.all([use('user'),use('artifact'),use('mcp')]).then(function(r){
+    caps.artifact=r[1];caps.mcp=r[2];
+    if(!r[0]||!r[1]||typeof r[0].canEdit!=='function')return;
+    return Promise.resolve(r[0].canEdit()).then(function(ok){if(ok){ui.canEdit=true;render();}});
+  }).catch(function(){});
+}
+if(!window.claude){window.__calTest={edit:function(){ui.canEdit=true;ui.edit=true;render();},open:openItem,view:function(v){ui.view=v;render();},state:state};}
+render();
+initCaps();
+})();
+</script>
+</body>
+</html>
