@@ -441,7 +441,7 @@ function render(){
     ])]));
   }
   var wrap=el('div',{'class':'wrap'},[top,nextUp(),ui.view==='month'?monthView():listView(),
-    el('p',{'class':'note',text:'日期是多倫多時間。點卡片可以看完整文案、一鍵複製。'+(state.syncedAt?'R33–R42 與 S33–S42 已分開。其餘文案上次整批同步於 '+fmtTime(state.syncedAt)+'。':'')})]);
+    el('p',{'class':'note',text:'日期是多倫多時間。點卡片可以看完整文案、一鍵複製。'+(state.syncedAt?'R33–R42 與 S33–S42 已分開。R32、C34、C36、C38–C42 已於 2026/12/30 更新。其餘文案上次整批同步於 '+fmtTime(state.syncedAt)+'。':'')})]);
   root.appendChild(wrap);
   if(ui.open&&itemOf(ui.open))root.appendChild(sheet(itemOf(ui.open)));
 }
@@ -537,7 +537,7 @@ function sheet(it){
   box.appendChild(el('h2',{text:(nm.code?nm.code+'｜':'')+nm.title}));
   if(nm.kw)box.appendChild(el('p',{'class':'kw'},[el('span',{text:'留言／私訊關鍵字　'}),el('b',{text:nm.kw})]));
   var how=el('div',{'class':'how'});
-  if(!special&&it.date>='2026-12-29'&&it.date<='2027-01-17')how.appendChild(el('div',{style:'color:#9a3b1d;font-weight:700',text:'這是舊稿。使用前，請先核對課程時間和成班條件。'}));if(it.info)how.appendChild(el('div',null,[el('b',{text:'發布資訊：'}),el('span',{text:it.info})]));
+  if(it.info)how.appendChild(el('div',null,[el('b',{text:'發布資訊：'}),el('span',{text:it.info})]));
   if(!special&&CAT[c])how.appendChild(el('div',null,[el('b',{text:'怎麼發：'}),el('span',{text:CAT[c].how})]));
   box.appendChild(how);
   if(special){showSeriesCard(box,it);}else{
